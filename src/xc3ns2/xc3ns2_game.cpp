@@ -2,6 +2,7 @@
 // Ficha de Xenoblade Chronicles X (Switch 2 Edition, 2.0.0). main.npdm: "Application", pila 0x100000, prioridad 44,
 // core 0, SystemResourceSize 0x6000000 (as in Xenoblade 2 3.0.1). The save sizes are provisional.
 #include "../xc3_fov.h"
+#include "../xc3_wide.h"
 #include "xc3ns2_game.h"
 #include "nxrt/monolith/archives.h"
 #include "nxrt/services.h"
@@ -72,6 +73,7 @@ constexpr play::GameChoice kChoices[] = {
                 "the graphics card, 3x about 1 GB. Applies the next time the game starts. Writes [xc3] shadow_resolution.",
      .options = kShadows, .option_count = 3},
     xc3::fov::kRow,
+    xc3::wide::kRow,
 };
 constexpr play::GameDefaults kPlayDefaults = {.toggles = kToggles, .toggle_count = sizeof kToggles / sizeof kToggles[0], .choices = kChoices, .choice_count = sizeof kChoices / sizeof kChoices[0]};
 }  // namespace

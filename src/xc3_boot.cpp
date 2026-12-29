@@ -537,9 +537,10 @@ void LiveInput::live(nxrt::hid::InputSnapshot &out) {
         POINT pt{};
         RECT rc{};
         if (in.ours && ::GetCursorPos(&pt) && ::ScreenToClient(static_cast<HWND>(own), &pt) && ::GetClientRect(static_cast<HWND>(own), &rc)) {
-            // the picture is 16:9 in the middle of the window
+            // the menus are in a 16:9 area in the middle of the window
             const float cw = static_cast<float>(rc.right - rc.left), ch = static_cast<float>(rc.bottom - rc.top);
-            const float pw = (std::min)(cw, ch * 16.0f / 9.0f), ph = pw * 9.0f / 16.0f;
+            float pw = 0, ph = 0;
+            nxrt::nvn::menu_area(cw, ch, &pw, &ph);
             if (pw > 0) {
                 in.x = (static_cast<float>(pt.x) - (cw - pw) * 0.5f) / pw;
                 in.y = (static_cast<float>(pt.y) - (ch - ph) * 0.5f) / ph;

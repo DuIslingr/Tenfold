@@ -31,6 +31,7 @@ program: no emulator. [Meridian](https://github.com/DuIslingr/Meridian) takes th
 - **Sharper shadows** - up to 3x the original size.
 - **Longer view distance** - characters, enemies and scenery keep their detail up to several times farther away.
 - **[Field of view](#settings)** - up to 1.75x as wide while you play; cutscenes keep their own view.
+- **[Ultrawide](#settings)** - 21:9 and 32:9, or the shape of your window, with menus that keep their own shape.
 - **Effects you can switch off** - depth of field and motion blur, and the outlines of characters.
 - **Farther items and objects** - how far away things to pick up are shown as themselves, and from where map objects appear.
 - **No colour fringes** - chromatic aberration can be switched off.
@@ -60,7 +61,7 @@ Fixed on the way:
 | AMD graphics cards | Tested on a Radeon RX 7900 with Mesa's driver. |
 | NVIDIA and Intel | **Not tested with this version.** Reports are very welcome. |
 | Rates above 60 | Works; cutscenes above 60 have had little testing. |
-| Field of view | New: built and checked, not yet tried in play. |
+| Field of view, ultrawide | New: built and checked, not yet tried in play. |
 | Ready-made downloads | None, and there will be none: a finished build contains the game's program in translated form. |
 
 ## What you need
@@ -119,6 +120,7 @@ restart is needed.
 | View and detail distance | the original, or longer by a factor. Costs graphics card and processor time |
 | Item and object distance | the original, or longer by a factor |
 | Field of view | the original, or 1.1x to 1.75x as wide. Characters get smaller, and more is drawn |
+| Picture shape | 16:9, the shape of the window, 21:9 or 32:9. Menus and the HUD stay in a 16:9 area in the middle, films stay 16:9. Full-screen artwork may be stretched to the sides. A wider picture has no more detail across than before, so raise the output resolution with it |
 | Effects | depth of field, motion blur, outlines, colour fringes: on or off |
 | HDR | off, on or automatic, with the brightness of your screen |
 | Advanced | the game's own graphics settings, by group, with a search. They are kept in `run/graphics_config/changes.txt`, which you can also edit while the game runs |

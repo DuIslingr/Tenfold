@@ -100,3 +100,27 @@ entryhook 710128b3a0   # zlib's inner loop, on the host (nxrt/zlib_fast.h)
 inline 71002bae7c
 inline 71002b7534
 inline 71002c3b18
+
+# a wider picture (src/xc3_wide.h)
+inline 7100fccf94      # the renderer's camera
+inline 7101468bcc      # what counts as visible
+inline 7101174a98      # the UI's cameras, once a frame
+inline 7101174d34      #   " the one for tilted menus
+inline 71011624d8      # masks: the part of the screen
+inline 7101162908      #   " the way back to the mask
+inline 710108d19c      # the picture in a save
+inline 710114f560      # a piece of the UI, by its kind
+inline 7101153d98
+inline 7101155f68
+inline 7101156238
+inline 7101156438
+inline 71011566e0
+inline 710115688c
+inline 7101156b48
+inline 7101156d40
+inline 7101156fcc
+inline 7101157224
+inline 7101157498
+inline 7101157708
+inline 710115a920
+inline 7101162f9c
