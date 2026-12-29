@@ -10,6 +10,10 @@
 //                   Above 60 the step follows the time that passed; at a held rate it stays the nominal one.
 // The menus have their own copy of the frame step (main+0x1149600) with the 1/60 written into it: above 60 fps they would run too fast.
 //
+// At any rate, 60 too:
+//   main+0xff7604 (s1), 0xff76e0 (s1), 0xff7d34 (s0)   the light changes to a new place's over some seconds: 1 / what is left, the part to go in
+//                   this frame. What is left counts time (renderer+0x4adc) and the part counts frames, so the change jumps and then creeps.
+//
 // The rate follows the settings menu's frame limit ([display] fps_limit) while the game runs: a limit up to 60 leaves the game at 60, one
 // above it gives 90 or 120. It changes at the frame step only, on the game's main thread, so every part of a frame sees the same one.
 // [play] max_fps is the highest rate (game::Info::max_fps: 120); 60 leaves the game as it was.
@@ -27,6 +31,7 @@
 #include "nxrt/game.h"
 #include "nxrt/hooks.h"
 #include "nxrt/log.h"
+#include "nxrt/monolith/frame_rate.h"
 #include "nxrt/play.h"
 #include "nxrt/services_api.h"
 #include "xc3_waits.h"
@@ -109,7 +114,18 @@ inline void on_cutscene_step(::Ctx* c, uint64_t, void*) {
     c->v[0].f[0] = g_cutscene.next(c->v[1].f[0], passed);
 }
 
+// x19 = the scene's lights, +0x30 the renderer.
+template <int V> void on_light(::Ctx* c, uint64_t, void*) {
+    uint64_t renderer;
+    float now;
+    std::memcpy(&renderer, reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(c->x[19])) + 0x30, sizeof renderer);
+    std::memcpy(&now, reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(renderer)) + 0x4adc, sizeof now);
+    c->v[V].f[0] = nxrt::monolith::frame_rate::part_of_rest(c->v[V].f[0], now);
+}
+
 inline void install(uint64_t main_base) {
+    for (const uint32_t at : {0xff7604u, 0xff76e0u}) nxrt::hook_add_inline(main_base + at, on_light<1>);
+    nxrt::hook_add_inline(main_base + 0xff7d34, on_light<0>);
     g_rate_var = main_base + 0x1b089a0;
     nxrt::hook_add_entry(main_base + 0x1455cc0, on_period);
     nxrt::hook_add_inline(main_base + 0x10cc4, on_frame_step);

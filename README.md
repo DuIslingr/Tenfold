@@ -40,6 +40,7 @@ program: no emulator. [Meridian](https://github.com/DuIslingr/Meridian) takes th
 
 Fixed on the way:
 
+- The light no longer jumps and then creeps when it changes to that of a new place (new, not yet confirmed in play).
 - Pictures in saves and on loading screens show the scene instead of black.
 - The red motes and other battle effects that need the game's own shaders made while playing are there.
 - Eyes, blinking and the pause menu no longer flicker or show through.

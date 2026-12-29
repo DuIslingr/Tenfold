@@ -13,6 +13,7 @@ This repository starts with a single commit. What it is made from has a history 
 | [oakosb/xc3-ns2-recomp](https://github.com/oakosb/xc3-ns2-recomp), [xinthefreefallxai/ObeliskChamber](https://github.com/xinthefreefallxai/ObeliskChamber) | GPL-3.0-or-later | fixes ported singly |
 | [masagrator/xc3fsr](https://github.com/masagrator/xc3fsr) | GPL-2.0: facts and ideas, no code | which parts of the game count frames instead of time |
 | [MaxLastBreath/nx-optimizer](https://github.com/MaxLastBreath/nx-optimizer) | CC BY-NC 2.0: facts and ideas, no code | the idea of a field of view setting |
+| [theboy181/switch-ptchtxt-mods](https://github.com/theboy181/switch-ptchtxt-mods) | no licence given: facts and ideas, no code | that the size at which far things get their textures should follow the detail distance |
 
 The runtime, the recompiler and the shader converter are [Meridian](https://github.com/DuIslingr/Meridian); its
 [CREDITS.md](https://github.com/DuIslingr/Meridian/blob/main/CREDITS.md) names drakolordx7 (nxrecomp), the authors of fefw-recomp and everyone after them.

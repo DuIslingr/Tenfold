@@ -8,8 +8,9 @@
 //                   third one, whatever their distance; the rest go one down. The three limits are at sp+0x20 (table LOD +0, +4, +8).
 //                   Cutscenes use both, unless a shot sets a level of its own.
 //   main+0x1032ff4, 0x1031040   the size on the screen of a character, enemy or object (s0, an area: 1 fills the screen, 16 the most): its parts
-//                   and their shadows pick their detail by it. Twice as far away is a quarter of the size, hence the square. What is too small to
-//                   be drawn at all (main+0x1030788) keeps the game's limit.
+//                   and their shadows pick their detail by it. Twice as far away is a quarter of the size, hence the square.
+//   main+0x10305c4  the same two areas (s0, s1) against the size below which the game does not ask for a thing's textures (0.001). Which of the
+//                   others come first (0.05, main+0x1030788) is left to the game.
 //   main+0x10e58f8, 0x10e59e0, 0x10e5ae0, 0x10e5bd4   scenery: squared distances to the tree nodes (first two) and to the instances.
 //   main+0x10e6cc8  the same scenery in a later pass; 0x10e7f44, 0x10e813c   the same in the shadow maps. Each picks the detail for itself:
 //                   what only the first pass kept would stand there without a shadow.
@@ -58,12 +59,13 @@ template <int V> void nearer_squared(::Ctx* c, uint64_t, void*) { const float f 
 // Before the sum that makes the squared distance, where the code after it is a loop and its first instruction runs once per level.
 template <int A, int B> void nearer_sum(::Ctx* c, uint64_t, void*) { const float f = detail(); c->v[A].f[0] /= f * f; c->v[B].f[0] /= f * f; }
 // An area on the screen, as if seen from nearer by.
-inline void bigger(::Ctx* c, uint64_t, void*) {
+template <int V> void bigger(::Ctx* c, uint64_t, void*) {
     constexpr float kMost = 16.0f;   // the game's value for something the camera is inside of
-    float& size = c->v[0].f[0];
+    float& size = c->v[V].f[0];
     const float f = detail();
     if (size < kMost) size = std::min(size * f * f, kMost);
 }
+inline void both_bigger(::Ctx* c, uint64_t at, void* user) { bigger<0>(c, at, user); bigger<1>(c, at, user); }
 inline float items() { return factors().items.load(std::memory_order_relaxed); }
 inline void item_model(::Ctx* c, uint64_t, void*) { c->v[0].f[0] *= items(); }
 inline void item_glow(::Ctx* c, uint64_t, void*) { c->v[8].f[0] *= std::max(1.0f, 0.4f * items()); }
@@ -109,7 +111,8 @@ inline int on_register(::Ctx* c, uint64_t, void* main) {
 inline void install(uint64_t main_base) {
     nxrt::hook_add_inline(main_base + 0x3c050, nearer<0>);
     nxrt::hook_add_inline(main_base + 0x3cbcc, on_level_limits);
-    for (const uint32_t at : {0x1032ff4u, 0x1031040u}) nxrt::hook_add_inline(main_base + at, bigger);
+    for (const uint32_t at : {0x1032ff4u, 0x1031040u}) nxrt::hook_add_inline(main_base + at, bigger<0>);
+    nxrt::hook_add_inline(main_base + 0x10305c4, both_bigger);
     nxrt::hook_add_inline(main_base + 0x10e58f8, nearer_squared<1>);
     nxrt::hook_add_inline(main_base + 0x10e59e0, nearer_squared<0>);
     nxrt::hook_add_inline(main_base + 0x10e5ae0, nearer_squared<0>);

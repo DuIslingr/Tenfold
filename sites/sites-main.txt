@@ -25,6 +25,9 @@ entryhook 7101455cc0   # frame rates above 60: the display's refresh period (src
 inline 7100010cc4      #   "   the frame step: rate = 60 / interval
 inline 7100010d08      #   "   the step of cutscenes that ask for a fixed one
 inline 7101149688      #   "   the menus' shortest step, 1/60
+inline 7100ff7604      # the light changes to a new place's
+inline 7100ff76e0      #   "
+inline 7100ff7d34      #   "
 inline 710003c050      # detail distance: characters, enemies, objects (src/xc3_detail_distance.h)
 inline 710003cbcc      #   "   how many of them per level
 inline 71010e58f8      #   "   scenery: tree nodes
@@ -66,6 +69,7 @@ inline 71010e7f44      #   "   scenery in the shadow maps
 inline 71010e813c      #   "
 inline 7101032ff4      #   "   characters and objects: the size on the screen
 inline 7101031040      #   "
+inline 71010305c4      #   "   whether the textures of something this small are loaded
 inline 7101041f3c      #   "   the second kind of scenery: tree nodes
 inline 710104353c      #   "
 inline 7101042858      #   "   its instances
