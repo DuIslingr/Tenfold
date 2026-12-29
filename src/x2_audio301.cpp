@@ -40,7 +40,8 @@ constexpr int kFmtPcm16 = 2, kFmtFloat = 5;
 constexpr int kMaxQueuedBlocks = 8;
 
 struct Stream {
-    int ch = 2, fmt = kFmtPcm16, cap = 0, state = 0;   // state: 0 not open, 1 open (stopped), 2 started
+    int ch = 2, fmt = kFmtPcm16, cap = 0;
+    std::atomic<int> state{0};                          // 0 not open, 1 open (stopped), 2 started; the watcher reads it too
     uint64_t event = 0;
     uint32_t last_queued = 0;
     nxrt::audio::AudioQueuePacing pacing;               // how much the stream holds: more for a while after the sound ran dry
@@ -48,6 +49,7 @@ struct Stream {
     std::vector<int16_t> pcm;
 };
 std::mutex g_mu;
+std::mutex g_signalling;   // held while the watcher signals: a stream that closes takes its event away. Always taken before g_mu
 std::unordered_map<uint64_t, Stream*> g_streams;
 
 // Calls a guest function with the first n registers set to args and returns its x0; the caller's registers are put back.
@@ -140,7 +142,7 @@ void open_no_event(Ctx* c) {     // (g, buf, size, name, format, cap, flags)
 void close_stream(Ctx* c) {
     Stream* s = nullptr;
     {
-        std::lock_guard lk(g_mu);
+        std::scoped_lock lk(g_signalling, g_mu);
         auto it = g_streams.find(c->x[0]);
         if (it != g_streams.end()) { s = it->second; g_streams.erase(it); }
     }
@@ -171,7 +173,7 @@ void purge_stream(Ctx* c) {
 }
 void stream_state(Ctx* c) {
     Stream* s = of(c->x[0]);
-    c->x[0] = s ? static_cast<uint64_t>(s->state) : 0;
+    c->x[0] = s ? static_cast<uint64_t>(s->state.load()) : 0;
 }
 void stream_free(Ctx* c) {
     Stream* s = of(c->x[0]);
@@ -181,9 +183,10 @@ void stream_free(Ctx* c) {
     c->x[0] = cap > static_cast<int>(queued) ? static_cast<uint64_t>(cap - static_cast<int>(queued)) : 0;
 }
 void set_gain(Ctx* c) { c->x[0] = 0; }
-void stats(Ctx* c) {   // (g, b): zero the statistics struct
-    const uint64_t out = c->x[0];
-    if (out && nxrt::mem::is_mapped(out, 0x40)) std::memset(reinterpret_cast<void*>(static_cast<uintptr_t>(out)), 0, 0x40);
+// (g, b); the 0x18 bytes of the result go to x8. The game looks at the third number only and notes when it is not 0.
+void stats(Ctx* c) {
+    const uint64_t out = c->x[8];
+    if (out && nxrt::mem::is_mapped(out, 0x18)) std::memset(reinterpret_cast<void*>(static_cast<uintptr_t>(out)), 0, 0x18);
 }
 
 void write_stream(Ctx* c) {   // (g, void* data, int frames)
@@ -231,6 +234,7 @@ void watch_loop() {
         uint32_t queued = 0;
         if (auto sink = nxrt::audio::sink()) queued = sink->queued_frames();
         std::vector<uint64_t> wake;
+        std::lock_guard signalling(g_signalling);
         {
             std::lock_guard lk(g_mu);
             if (g_streams.empty()) continue;

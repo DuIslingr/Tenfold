@@ -27,6 +27,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdint>
+#include <mutex>
 #include <cstring>
 
 #include "nxrt/abi.h"
@@ -42,8 +43,10 @@ inline Factors g_f;
 
 // The settings, read again when one has changed: these run thousands of times per frame, on several threads.
 inline const Factors& factors() {
-    const uint64_t gen = nxrt::config_generation();
-    if (g_f.gen.load(std::memory_order_acquire) != gen) {
+    if (g_f.gen.load(std::memory_order_acquire) != nxrt::config_generation()) {
+        static std::mutex one;                       // two threads at once: the later one must not leave an older value
+        std::lock_guard<std::mutex> lock(one);
+        const uint64_t gen = nxrt::config_generation();
         const bool on = nxrt::config_get_bool("xc3", "view_distance", true);
         g_f.detail.store(on ? factor(nxrt::config_get_double("xc3", "detail_distance", 2.0)) : 1.0f, std::memory_order_relaxed);
         g_f.items.store(on ? factor(nxrt::config_get_double("xc3", "item_distance", 5.0), 10.0) : 1.0f, std::memory_order_relaxed);

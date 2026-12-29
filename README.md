@@ -164,7 +164,7 @@ for emulators do not work.
 | `run/nxrt.ini`, `run/controls.ini` | your settings, copied from `defaults/` at the first start |
 | `run/mods/` | mods |
 | `run/shader_cache/` | the converted shaders |
-| `run/nxrt.log` | the log of the last run |
+| `run/xc3_boot.log` | the log of the last run |
 
 git ignores all of them, so nothing of the game can be committed by accident.
 
@@ -178,7 +178,7 @@ Only what changed is made anew. Your saves and settings stay.
 
 ## Reporting a problem
 
-Open an issue with `run/nxrt.log`, your system, your graphics card and driver, and what you did. **Never attach files of the game**, translated
+Open an issue with `run/xc3_boot.log`, your system, your graphics card and driver, and what you did. **Never attach files of the game**, translated
 code, converted shaders or a build.
 
 MangoHud is switched off for the game because its Vulkan layer crashes it. `XC3_MANGOHUD=1 ./play.sh` tries it anyway.

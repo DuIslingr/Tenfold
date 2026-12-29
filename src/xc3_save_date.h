@@ -15,6 +15,7 @@
 // A save (bf3game*.sav, bf3dlc*.sav) starts with the number 0xb368fa6a; at 0x18 is one 64-bit number, from the top: year 14 bits,
 // month 4, day of the year (from 0) 9, day 5, hour 6, minute 6, second 6, milliseconds 14. Local time. A later date is a greater number.
 #pragma once
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <ctime>
@@ -54,7 +55,7 @@ inline bool correct(uint8_t* data, uint64_t size, const std::tm& written, const 
     if (size < kNeed) return false;
     std::memcpy(&magic, data, 4);
     std::memcpy(&v, data + kAt, 8);
-    if (magic != kMagic || v <= pack(of(limit))) return false;
+    if (magic != kMagic || v <= std::max(pack(of(limit)), pack(of(written)))) return false;   // the clock may go back an hour in that minute
     *was = unpack(v);
     v = pack(of(written));
     std::memcpy(data + kAt, &v, 8);

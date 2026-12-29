@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 export INC=${MERIDIAN_DIR:-$PWD/meridian}/recomp/include
 if [ -z "${CXXC:-}" ]; then command -v ccache >/dev/null && CXXC="ccache clang++" || CXXC=clang++; fi
 export CXXC
-J=${JOBS:-$(($(nproc) - 1))}
+J=${JOBS:-$(($(nproc) > 1 ? $(nproc) - 1 : 1))}
 if [ -z "${JOBS:-}" ]; then      # with little memory: fewer at a time
   G=$(awk '/^MemTotal:/{print int($2/1048576)}' /proc/meminfo)
   if [ "$G" -lt 20 ]; then C=$((G * 2 / 5)); [ "$C" -lt 2 ] && C=2; [ "$J" -gt "$C" ] && J=$C; fi
@@ -18,7 +18,7 @@ ARCHF=
   ! grep -qw "${f%:*}" /proc/cpuinfo || ARCHF="$ARCHF -m${f#*:}"
 done
 export ARCHF
-SIG="O2 inline-indirect no-finite-loops$ARCHF $(cat "$INC"/nxrecomp/*.h | md5sum | cut -c1-12)"
+SIG="$CXXC $(${CXXC#ccache } --version | head -1) O2 inline-indirect no-finite-loops$ARCHF $(cat "$INC"/nxrecomp/*.h | md5sum | cut -c1-12)"
 [ "$(cat build/obj/.flags 2>/dev/null)" = "$SIG" ] || rm -f build/obj/*/*.o
 # The busiest functions in native code (scripts/native_units.py, src/native): only the files that hold one of them depend on it.
 export PY=${NX_PYTHON:-python3}
@@ -38,7 +38,10 @@ echo "$(wc -l < build/obj/todo.txt) files to compile"
 one() {
   set -- $1
   local src=$1 opt=-O2 e
-  case $1 in build/lift/main/*) if e=$("$PY" -B scripts/native_units.py "$1" "${2%.o}.native.cpp") && [ -n "$e" ]; then src=${2%.o}.native.cpp opt=$e; fi;; esac
+  case $1 in build/lift/main/*)
+    e=$("$PY" -B scripts/native_units.py "$1" "${2%.o}.native.cpp") || { echo "FAILED: native_units.py $1"; return 255; }
+    [ -z "$e" ] || src=${2%.o}.native.cpp opt=$e;;
+  esac
   $CXXC -std=c++20 $opt -w -fno-exceptions -fno-rtti -fno-stack-protector -fno-strict-aliasing -fno-finite-loops -ffp-contract=off -fno-math-errno \
     -mcx16 -DNX_INLINE_INDIRECT $ARCHF -I "$INC" -I "$(dirname "$1")" -c "$src" -o "$2" 2> "$2.err" || { echo "FAILED: $1"; head -20 "$2.err"; return 255; }
   rm -f "$2.err" "${2%.o}.native.cpp"

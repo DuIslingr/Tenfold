@@ -13,6 +13,7 @@
 #pragma once
 #include <atomic>
 #include <cstdint>
+#include <mutex>
 #include <cstring>
 
 #include "nxrt/abi.h"
@@ -30,8 +31,10 @@ inline std::atomic<uint32_t> g_logged{0};        // draw functions whose first s
 
 // The settings, read again when one has changed: outlines asks for every part drawn.
 inline bool off(Effect e) {
-    const uint64_t gen = nxrt::config_generation();
-    if (g_gen.load(std::memory_order_acquire) != gen) {
+    if (g_gen.load(std::memory_order_acquire) != nxrt::config_generation()) {
+        static std::mutex one;                       // two threads at once: the later one must not leave an older value
+        std::lock_guard<std::mutex> lock(one);
+        const uint64_t gen = nxrt::config_generation();
         uint32_t v = 0;
         if (!nxrt::config_get_bool("xc3", "depth_of_field", true)) v |= kDepthOfField;
         if (!nxrt::config_get_bool("xc3", "motion_blur", true)) v |= kMotionBlur;

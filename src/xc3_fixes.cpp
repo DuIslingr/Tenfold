@@ -172,7 +172,7 @@ extern "C" void xc3_fixes_install(uint64_t main_base) {
             for (uint64_t p = b; p < e; p += 0x18) {
                 const uint64_t h = g64(p + 8);
                 if (!h) continue;
-                char dump[1024]; int k2 = 0;
+                char dump[1024] = {}; int k2 = 0;
                 for (int o = 0; o < 0x300 && k2 < 1000; o += 8) {
                     const uint64_t v = g64(h + o);
                     if (v >= 0x2000000000ull && v < 0x8000000000ull) {

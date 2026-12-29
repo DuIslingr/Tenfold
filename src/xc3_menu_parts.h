@@ -200,7 +200,7 @@ inline int on_box(::Ctx* c, uint64_t, void*) {
         s.part.box = covered(m, static_cast<float>(left) / static_cast<float>(w), static_cast<float>(top) / static_cast<float>(h), rd<float>(scale + 2060), rd<float>(scale + 2064));
     std::lock_guard<std::mutex> l(st.m);
     auto& at = st.parts[n];
-    if (at.clip && s.ms - at.ms <= kKeepMs) return 0;   // a clip draws nothing itself, its pieces do
+    if (at.clip && s.ms <= at.ms + kKeepMs) return 0;   // a clip draws nothing itself, its pieces do
     next_part(st, s.ms);
     s.part.order = st.order;
     s.part.frame = st.frame;
@@ -226,7 +226,7 @@ inline void snapshot(std::vector<nxrt::input::Part>& out) {
     {
         std::lock_guard<std::mutex> l(st.m);
         for (const auto& [id, s] : st.parts)
-            if (ms - s.ms <= kKeepMs) { out.push_back(s.part); have.insert(id); }
+            if (ms <= s.ms + kKeepMs) { out.push_back(s.part); have.insert(id); }
     }
     for (size_t i = 0, n = out.size(); i < n; ++i)
         if (const uint64_t p = out[i].parent; p && have.insert(p).second) { nxrt::input::Part h; h.id = p; out.push_back(h); }

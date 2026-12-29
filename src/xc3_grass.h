@@ -66,6 +66,7 @@ float g_sin[256], g_cos[256];
 bool g_trig = false;
 bool make_trig(Ctx* c) {
     const uint64_t fs = g_base + 0x1492ae0, fc = g_base + 0x1492af0;   // the import stubs the function itself calls
+    const Ctx saved = *c;                                              // the first call's own arguments are still to be used
     const uint64_t lr = c->x[30], sp = c->x[31];
     for (int a = 0; a < 256; ++a) {
         const float x = static_cast<float>(a) * kPiOver128;
@@ -78,6 +79,7 @@ bool make_trig(Ctx* c) {
         c->x[30] = lr; c->x[31] = sp;
         g_cos[a] = c->v[0].f[0];
     }
+    *c = saved;
     g_trig = true;
     NXLOG_I(kTag, "grass: native instance build on (sin/cos table from the game's own functions)");
     return true;
