@@ -1,0 +1,93 @@
+# XC3 3.0.0 (Switch 2 Edition) main: sitios de enganche usados por src/xc3_boot.cpp / sondas.
+entryhook 7100f71320   # cola de mensajes de tutoriales: procesa entradas (tipos 1, 2, 4, 5, 8)
+entryhook 7100f71900   # tipo 1
+entryhook 7100f71a00   # tipo 2: crea el objeto en +0x100
+entryhook 7100f71b60   # tipo 8: usa el objeto de +0x100 (nulo -> cuelgue)
+entryhook 7100fa36e0   # the game's spin lock: waiting gives the processor away (xc3_fixes.cpp)
+entryhook 7101150280   # menus: the box a drawn piece covers on screen, for the mouse (src/xc3_menu_parts.h)
+entryhook 7101165f40   # menus: update of a clip inside another
+entryhook 7101164e40   # menus: update of a clip at the top
+entryhook 7101168d80   # menus: the same two for the second kind of clip
+entryhook 7101168580   #   "
+entryhook 710115f1e0   # menus: the same two for the third kind of clip
+entryhook 710115e230   #   "
+entryhook 7100fa34e0   # an event is made: the renderer worker's must not start signalled (src/xc3_worker_event.h)
+entryhook 7100b8c370   # title screen, + pressed: "go to Future Redeemed?" without the wait (src/xc3_title_dlc.h)
+entryhook 7100973180   #   "   the end of the button's animation, which opened that question
+entryhook 710143cd10   # GPU load in percent, for the game's dynamic resolution (src/xc3_dynamic_resolution.h)
+entryhook 7100fd8760   # texture streamer: the next full-size texture of an object (src/xc3_texture_stream.h)
+entryhook 7100fd54e0   #   "   room for another read
+entryhook 7100fd8b90   #   "   a full-size texture is being read
+entryhook 7100fd2cc0   #   "   first step of every round
+entryhook 7100fd99b0   #   "   the full-size texture of a texture that belongs to no object
+entryhook 7101443300   # the frame wait of the main loop: a frame starts after it (src/xc3_frame_start.h)
+entryhook 7101455cc0   # frame rates above 60: the display's refresh period (src/xc3_frame_rate.h)
+inline 7100010cc4      #   "   the frame step: rate = 60 / interval
+inline 7100010d08      #   "   the step of cutscenes that ask for a fixed one
+inline 7101149688      #   "   the menus' shortest step, 1/60
+inline 710003c050      # detail distance: characters, enemies, objects (src/xc3_detail_distance.h)
+inline 710003cbcc      #   "   how many of them per level
+inline 71010e58f8      #   "   scenery: tree nodes
+inline 71010e59e0      #   "   the same from a second viewpoint
+inline 71010e5ae0      #   "   its instances
+inline 71010e5bd4      #   "   scenery: instances
+inline 7100bfdb90      #   "   items to pick up: model or only the glow
+inline 7100bfdffc      #   "   how far the glow is seen
+entryhook 710056f4d0   #   "   objects placed in the world: where they appear and go
+inline 710108cfe8      # the picture in a save: about to be drawn (src/xc3_save_picture.h)
+entryhook 7101162ce0   #   "   read by the game
+inline 7100391118      # effect log ([xc3] effect_log): a waiting effect was tried (src/xc3_effect_log.h)
+inline 7100390cc4      #   "   an effect is let go
+inline 710123897c      #   "   an emitter's rate factor
+inline 7101238b3c      #   "   an emitter gives off particles
+inline 7101238c3c      #   "   its living particles
+entryhook 710126e820   #   "   a piece is handed to the renderer
+entryhook 710126df50   #   "   a piece made of the emitter's own particles on the graphics card
+inline 710126e034      #   "   its last check before it is drawn
+entryhook 710126e070   #   "   it is set up for drawing
+inline 710126e13c      #   "   whether that worked
+inline 7101086714      # depth of field: wished for by the scene (src/xc3_picture_effects.h)
+inline 710108671c      #   "   or by a menu
+entryhook 710107a0b0   # motion blur on?
+entryhook 710107a390   # chromatic aberration on?
+entryhook 7101015480   # character outlines: draws one part of a model
+entryhook 710101af60   #   "
+entryhook 710101c760   #   "
+entryhook 71010197d0   #   "
+entryhook 71010199c0   #   "
+entryhook 7101015c90   #   "
+entryhook 71010176a0   #   "
+entryhook 71010179e0   #   "
+entryhook 7101018a60   #   "
+entryhook 7101018d70   #   "
+entryhook 7101052da0   #   "
+inline 71010e6cc8      # detail distance: scenery, a later pass (src/xc3_detail_distance.h)
+inline 71010e7f44      #   "   scenery in the shadow maps
+inline 71010e813c      #   "
+inline 7101032ff4      #   "   characters and objects: the size on the screen
+inline 7101031040      #   "
+inline 7101041f3c      #   "   the second kind of scenery: tree nodes
+inline 710104353c      #   "
+inline 7101042858      #   "   its instances
+inline 7101043740      #   "
+inline 7101046620      #   "
+inline 710108de48      # shadow maps: the memory of one (src/xc3_shadow_resolution.h)
+inline 7101083da8      #   "   the size of each of the three
+inline 7101083ea0      #   "
+inline 7101083fa0      #   "
+inline 7100521d94      # ether orbs: one more than the list holds (src/xc3_ether_orbs.h)
+entryhook 7100de7220   # data sheets: a field by its name (src/xc3_data_sheet.h)
+entryhook 7100de6960   #   "   and a reader for what is in it
+entryhook 7100de66b0   #   "
+entryhook 7100d07900   #   "   a type by its name
+inline 7100fe7124      # graphics settings: the game has read its file (src/xc3_graphics_config.h)
+inline 7100fec038      #   "   a view got a new copy of the values
+entryhook 7100fee220   #   "   a view is prepared for drawing
+inline 7100fee3f8      #   "   the scene has set its values
+inline 710147c670      # waiting for the job system without keeping a core busy (src/xc3_waits.h): one kind of job
+inline 710147c948      #   "   all jobs
+entryhook 7101029620   # grass: one record for each plant, every frame (src/xc3_grass.h)
+midhook 710102a228     #   "   its end, to compare the two versions
+inline 7100399748      # events that stay on their last picture above 30 fps (src/xc3_event_end.h): the track loop's end check
+inline 7100399904      #   "   the last check of a frame
+entryhook 710128b3a0   # zlib's inner loop, on the host (nxrt/zlib_fast.h)
