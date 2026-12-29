@@ -30,6 +30,7 @@ program: no emulator. [Meridian](https://github.com/DuIslingr/Meridian) takes th
 - **High frame rates** - 90 and 120 fps, with the game's speed unchanged. Pick a limit above 60 to use it.
 - **Sharper shadows** - up to 3x the original size.
 - **Longer view distance** - characters, enemies and scenery keep their detail up to several times farther away.
+- **[Field of view](#settings)** - up to 1.75x as wide while you play; cutscenes keep their own view.
 - **Effects you can switch off** - depth of field and motion blur, and the outlines of characters.
 - **Farther items and objects** - how far away things to pick up are shown as themselves, and from where map objects appear.
 - **No colour fringes** - chromatic aberration can be switched off.
@@ -58,6 +59,7 @@ Fixed on the way:
 | AMD graphics cards | Tested on a Radeon RX 7900 with Mesa's driver. |
 | NVIDIA and Intel | **Not tested with this version.** Reports are very welcome. |
 | Rates above 60 | Works; cutscenes above 60 have had little testing. |
+| Field of view | New: built and checked, not yet tried in play. |
 | Ready-made downloads | None, and there will be none: a finished build contains the game's program in translated form. |
 
 ## What you need
@@ -115,6 +117,7 @@ restart is needed.
 | Shadow resolution | the original, or up to 3x. More memory, also on the graphics card: about 0.4 GB at 2x and 1 GB at 3x. From the next start on |
 | View and detail distance | the original, or longer by a factor. Costs graphics card and processor time |
 | Item and object distance | the original, or longer by a factor |
+| Field of view | the original, or 1.1x to 1.75x as wide. Characters get smaller, and more is drawn |
 | Effects | depth of field, motion blur, outlines, colour fringes: on or off |
 | HDR | off, on or automatic, with the brightness of your screen |
 | Advanced | the game's own graphics settings, by group, with a search. They are kept in `run/graphics_config/changes.txt`, which you can also edit while the game runs |

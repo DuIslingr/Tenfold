@@ -91,3 +91,8 @@ midhook 710102a228     #   "   its end, to compare the two versions
 inline 7100399748      # events that stay on their last picture above 30 fps (src/xc3_event_end.h): the track loop's end check
 inline 7100399904      #   "   the last check of a frame
 entryhook 710128b3a0   # zlib's inner loop, on the host (nxrt/zlib_fast.h)
+
+# field of view (src/xc3_fov.h)
+inline 71002bae7c
+inline 71002b7534
+inline 71002c3b18

@@ -33,6 +33,7 @@
 #include "xc3_dynamic_resolution.h"
 #include "xc3_effect_log.h"
 #include "xc3_ether_orbs.h"
+#include "xc3_fov.h"
 #include "nxrt/monolith/jpeg.h"
 #include "xc3_menu_parts.h"
 #include "xc3_event_end.h"
@@ -218,6 +219,7 @@ extern "C" void xc3_fixes_install(uint64_t main_base) {
     xc3::detail_distance::install(main_base);
     xc3::picture_effects::install(main_base);
     xc3::shadow_resolution::install(main_base);
+    xc3::fov::install(main_base);
     xc3::graphics_config::install(main_base);
     xc3::ether_orbs::install(main_base);
     xc3::save_picture::install(main_base);
