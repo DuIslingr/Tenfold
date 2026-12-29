@@ -36,6 +36,7 @@
 #include "xc3_fov.h"
 #include "xc3_wide.h"
 #include "nxrt/monolith/jpeg.h"
+#include "nxrt/monolith/regions.h"
 #include "xc3_menu_parts.h"
 #include "xc3_event_end.h"
 #include "xc3_frame_rate.h"
@@ -158,6 +159,7 @@ int memmove_hook(::Ctx* c, uint64_t, void*) {
 }  // namespace
 
 extern "C" void xc3_fixes_install(uint64_t main_base) {
+    nxrt::monolith::regions::install(main_base, {{0x1485b08, 9}, {0x148610c, 9}});   // the file threads share memory regions: crashes at start
     g_probe = std::getenv("XC3_PROBE") != nullptr;
     // Queue of tutorial messages (main+0xf71320): each entry (0x18 bytes) has a type at +0x10 and an id at +0x14. Type 2
     // (main+0xf71a00) makes the object at +0x100, and type 8 (main+0xf71b60) uses it without looking whether it is there.
