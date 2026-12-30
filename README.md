@@ -65,8 +65,8 @@ Fixed on the way:
 | NVIDIA and Intel | **Not tested with this version.** Reports are very welcome. |
 | Rates above 60 | Works; cutscenes above 60 have had little testing. |
 | Field of view, ultrawide | New: built and checked, not yet tried in play. |
-| Downloads | None yet. A release will never hold a finished game, as that contains its program in translated form: it holds the port's own files, and builds the game on your computer from your copy. |
-| [RecompLauncher](#with-recomplauncher) | Prepared, and works from the first release on. Not tried inside the launcher yet. |
+| Downloads | [Releases](https://github.com/DuIslingr/Tenfold/releases), for Linux. A release never holds a finished game, as that contains its program in translated form: it holds the port's own files, and builds the game on your computer from your copy. |
+| [RecompLauncher](#with-recomplauncher) | Prepared for it. Not tried inside the launcher yet. |
 
 ## What you need
 
