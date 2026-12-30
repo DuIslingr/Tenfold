@@ -18,7 +18,7 @@ ARCHF=
   ! grep -qw "${f%:*}" /proc/cpuinfo || ARCHF="$ARCHF -m${f#*:}"
 done
 export ARCHF
-SIG="$CXXC $(${CXXC#ccache } --version | head -1) O2 inline-indirect no-finite-loops$ARCHF $(cat "$INC"/nxrecomp/*.h | md5sum | cut -c1-12)"
+SIG="$CXXC $(${CXXC#ccache } --version | head -1) O2 inline-indirect no-finite-loops dynamic-denormals$ARCHF $(cat "$INC"/nxrecomp/*.h | md5sum | cut -c1-12)"
 [ "$(cat build/obj/.flags 2>/dev/null)" = "$SIG" ] || rm -f build/obj/*/*.o
 # The busiest functions in native code (scripts/native_units.py, src/native): only the files that hold one of them depend on it.
 export PY=${NX_PYTHON:-python3}
@@ -42,7 +42,7 @@ one() {
     e=$("$PY" -B scripts/native_units.py "$1" "${2%.o}.native.cpp") || { echo "FAILED: native_units.py $1"; return 255; }
     [ -z "$e" ] || src=${2%.o}.native.cpp opt=$e;;
   esac
-  $CXXC -std=c++20 $opt -w -fno-exceptions -fno-rtti -fno-stack-protector -fno-strict-aliasing -fno-finite-loops -ffp-contract=off -fno-math-errno \
+  $CXXC -std=c++20 $opt -w -fno-exceptions -fno-rtti -fno-stack-protector -fno-strict-aliasing -fno-finite-loops -ffp-contract=off -fno-math-errno -fdenormal-fp-math=dynamic \
     -mcx16 -DNX_INLINE_INDIRECT $ARCHF -I "$INC" -I "$(dirname "$1")" -c "$src" -o "$2" 2> "$2.err" || { echo "FAILED: $1"; head -20 "$2.err"; return 255; }
   rm -f "$2.err" "${2%.o}.native.cpp"
 }

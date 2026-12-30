@@ -10,7 +10,7 @@ set(GAME_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/build/lib" CACHE PATH "The folde
 set(GAME_EXEFS "${CMAKE_CURRENT_SOURCE_DIR}/dump/exefs" CACHE PATH "Where the program looks for the game's modules without --exefs")
 add_subdirectory("${MERIDIAN_DIR}" meridian)
 nxrt_add_game(xc3_boot NO_MAIN LIBRARIES "${GAME_LIBRARIES}"
-  SOURCES src/xc3_boot.cpp src/xc3ns2/xc3ns2_game.cpp src/x2_opus301.cpp src/x2_audio301.cpp src/xc3_fixes.cpp)
+  SOURCES src/xc3_boot.cpp src/xc3ns2/xc3ns2_game.cpp src/x2_opus301.cpp src/xc3_fixes.cpp)
 target_include_directories(xc3_boot PRIVATE src)
 target_compile_definitions(xc3_boot PRIVATE XC3_DEFAULT_EXEFS="${GAME_EXEFS}" UNICODE _UNICODE)
 target_compile_options(xc3_boot PRIVATE -w)

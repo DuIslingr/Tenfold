@@ -12,6 +12,7 @@
 // Graphics is off in this build ([boot] nvn = 0): the goal is the first SVC / host_import, not a frame.
 //
 //   xc2_boot --exefs DIR [--link host|rtld] [--max-seconds N] [--log FILE]
+#include "nxrt/audio_stream.h"
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -71,8 +72,7 @@
 
 extern "C" {
 void xc2_opus301_install();    // x2_opus301.cpp: hardware Opus -> the sdk's software OpusDecoder (HANDOVER 90)
-void xc2_audio301_install();
-extern "C" void xc3_fixes_install(uint64_t main_base);   // xc3_fixes.cpp   // x2_audio301.cpp: nn::audio OutputStream -> the runtime's audio sink (HANDOVER 90)
+extern "C" void xc3_fixes_install(uint64_t main_base);   // xc3_fixes.cpp
 #ifndef XC2_RT_DLL
 // The lifted modules live in the player's exe, not in this DLL: see xc2_modules.h.
 extern const NxModule nxmod_main, nxmod_sdk, nxmod_subsdk0, nxmod_rtld;
@@ -2750,9 +2750,7 @@ int main(int argc, char **argv) {
     // The guest rtld relocates the images itself; when we skip it (host link + direct entry) the host's relocation must stay.
     nxrt::config_set("boot", "guest_relinks", (link == "host" && entry_mode == "rtld" && !addr_override) ? "1" : "0");
     nxrt::config_set("process", "program_id", "0x010074F013262000");
-    // The "Switch 2 Edition" runs the Switch 1 graphics stack (NVN 3.5.0, Maxwell shaders), so its GPU memory
-    // keeps Tegra X1 GOB order: with the Switch 2 order every block-linear texture is scrambled (the 16^3 colour
-    // LUT came out green and turned the whole scene cyan - HANDOVER section 15).
+    // The game asks its device for Switch 1's byte order in textures (device flag 0x10000), and the runtime follows; this says it once more.
     nxrt::config_set("nvn", "gob_switch1", "1");
     // Pacing. The game steps its logic 30 times a second but presents as fast as the host runs (48.9 fps here), so an animated layer
     // (the cloud sea) is sampled at 30 Hz and shown at 48.9 Hz: the cadence never divides, and the eye reads that as judder. The
@@ -2763,9 +2761,7 @@ int main(int argc, char **argv) {
     if (!nxrt::config_has("nvn", "shape_vs"))
         nxrt::config_set("nvn", "shape_vs", "31336ffe2ac4fbc7,93689673137fc22d,b65a3f666a7d9faa,70b9882325c88654,8c5e091d78cb80e0,b9a5a0a4f3a7341c,"
                                             "c6554fe9221270c1,d5ccde69c59d4972,36f0740eacd418f7,5e893f967a8c1ec8,e596083aa7cc63e3");
-    if (!nxrt::config_has("system", "language")) nxrt::config_set("system", "language", "AmericanEnglish");
-    // The game's own languages (an older launch.env listed American English, which crashes the Event Theater); env wins over config_set.
-    // (without Xenoblade 2's fixed list of languages)
+    // The language: the player's pick, else the system's; of those the game has.
     if (!nxrt::config_has("system", "region")) nxrt::config_set("system", "region", "USA");
     // F11 (see LiveInput) traces the next frame; with this default the trace also writes every sampled texture's prepared
     // bytes next to the render target dumps (texdump_f11\t<id>.bin/.txt/.raw), so a hands-on bug report carries its own
@@ -3192,10 +3188,10 @@ int main(int argc, char **argv) {
     });
     // XC2_301_OPUS=1: the hardware Opus decoder replaced by the SDK's own software one (x2_opus301.cpp, HANDOVER 90).
     if (std::getenv("XC2_301_OPUS")) xc2_opus301_install();
-    if (std::getenv("XC2_301_AUDIO")) xc2_audio301_install();
+    if (std::getenv("XC2_301_AUDIO")) nxrt::audio::install_output_streams();
 #endif
     xc2_opus301_install();   // XC3: siempre
-    xc2_audio301_install();
+    nxrt::audio::install_output_streams();
     nxrt::read_code_ahead();
     xc3_fixes_install(main_base);   // XC3: src/xc3_fixes.cpp (sites/sites-main.txt)
     // The game reaches NVN only through `nvnBootstrapLoader` (an sdk export): force it to the host NVN shell.
