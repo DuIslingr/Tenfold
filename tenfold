@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Tenfold: plays Xenoblade Chronicles 3, or builds the port from your own copy first.
+#   ./tenfold                                  plays
+#   ./tenfold --prepare --game=<game.nup>      builds; a folder with exefs/ and romfs/ works too
+cd "$(dirname "$(realpath "$0")")" || exit 1
+[ -f "${MERIDIAN_DIR:-meridian}/tools/port/program.sh" ] || { echo "Meridian is missing: git submodule update --init"; exit 1; }
+. "${MERIDIAN_DIR:-meridian}/tools/port/program.sh"
